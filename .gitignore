@@ -70,3 +70,7 @@ nul
 
 # Courseware sent out of context (not part of this project)
 /interactive_curve_tracer.html
+
+# KITTEN Core: Dr. Martin's 2D solver. Source stays local, like his 1D code.
+/kitten_core/
+*.UKgz

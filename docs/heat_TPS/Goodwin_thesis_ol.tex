@@ -1,5 +1,5 @@
-\documentclass[11pt]{report}
-\usepackage[margin=1in]{geometry}
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
 \usepackage{enumitem}
 \usepackage{xcolor}
 \usepackage{titlesec}
@@ -7,16 +7,21 @@
 
 \newcommand{\have}[1]{\textcolor{teal!70!black}{\small\textsf{[have: #1]}}}
 \newcommand{\todo}[1]{\textcolor{red!65!black}{\small\textsf{[todo: #1]}}}
-\titleformat{\chapter}[hang]{\large\bfseries}{\thechapter.}{0.6em}{}
-\titlespacing*{\chapter}{0pt}{0pt}{10pt}
-\setlist[itemize]{itemsep=1pt, topsep=3pt, leftmargin=1.4em}
+\newcounter{ch}
+\newcommand{\chapter}[1]{\stepcounter{ch}\vspace{10pt}
+  \noindent{\large\bfseries\thech.~#1}\par\vspace{2pt}}
+\setlist[itemize]{itemsep=0pt, topsep=2pt, parsep=1pt, leftmargin=1.3em}
+\pagestyle{empty}
 
 \begin{document}
 
 \begin{center}
-{\large\bfseries A Physics-Informed Graph Neural Network Surrogate\
-for Charring-Ablator Thermal Response}\[4pt]
-Grey Goodwin \quad\textbar\quad University of Kentucky\[2pt]
+{\large\bfseries A Physics-Informed Graph Neural Network Surrogate}
+\par \vspace{2pt}
+{\large\bfseries for Charring-Ablator Thermal Response}
+\par \vspace{5pt}
+Grey Goodwin \quad\textbar\quad University of Kentucky
+\par \vspace{3pt}
 \textit{Sparse outline. Compiled \today.}
 \end{center}
 

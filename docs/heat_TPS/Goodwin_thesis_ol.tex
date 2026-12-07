@@ -1,0 +1,120 @@
+\documentclass[11pt]{report}
+\usepackage[margin=1in]{geometry}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\have}[1]{\textcolor{teal!70!black}{\small\textsf{[have: #1]}}}
+\newcommand{\todo}[1]{\textcolor{red!65!black}{\small\textsf{[todo: #1]}}}
+\titleformat{\chapter}[hang]{\large\bfseries}{\thechapter.}{0.6em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{10pt}
+\setlist[itemize]{itemsep=1pt, topsep=3pt, leftmargin=1.4em}
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries A Physics-Informed Graph Neural Network Surrogate\
+for Charring-Ablator Thermal Response}\[4pt]
+Grey Goodwin \quad\textbar\quad University of Kentucky\[2pt]
+\textit{Sparse outline. Compiled \today.}
+\end{center}
+
+\vspace{6pt}
+\noindent\textbf{Thread.} How much of the known physics must be built into a
+surrogate before it can handle a stiff, coupled problem? Each chapter advances
+that question rather than describing a tool.
+
+\vspace{4pt}
+\hrule
+
+\chapter{Methods and Motivation}
+\begin{itemize}
+  \item TPS design needs many solver evaluations. Surrogates, and where they fail.
+    \have{intro of Goodwin\_TPS}
+  \item Finite volume vs finite element: where the unknown lives, what couples to
+    what. \have{\texttt{figs/fv\_vs\_fe\_graph.png}}
+  \item A mesh is already a graph. Cells are nodes, faces are edges.
+    \have{\texttt{figs/krups\_graph.png}}
+  \item Message passing, weight sharing, and what that buys over a fully
+    connected network. \have{\texttt{figs/architecture/fcn\_alt}, \texttt{gnn\_alt}}
+  \item When a graph is actually required: irregular connectivity, not irregular
+    geometry. State the CNN equivalence plainly.
+    \have{\texttt{figs/why\_graph.png}} \todo{CNN baseline experiment}
+  \item Lineage of the program: bead chain, 1D and 2D Sod (largely group work),
+    then this. \have{\texttt{SUMMARY.md}, symposium paper}
+\end{itemize}
+
+\chapter{The Reference Solver and the Problem}
+\begin{itemize}
+  \item Domain and discretization; energy equation, face conductivity,
+    temperature recovery by Newton inversion, time step.
+    \have{\texttt{Goodwin\_chapter.tex}, drafted}
+  \item Pyrolysis kinetics, char state, material properties, gas transport,
+    boundary conditions, step ordering, scope.
+    \have{same; \texttt{Goodwin\_equations.tex} for all 38 equations}
+  \item The 1D cases: aw1 gas-off, aw2 gas and aerothermal. Why aw2 is stiff:
+    the square aero pulse and the coupled temperature/char manifold.
+    \have{\texttt{figs/why\_aw1\_aw2}, \texttt{figs/method/arrhenius}}
+  \item The 2D case: KITTEN Core, KRUPS/KREPE-2 capsule, axisymmetric geometry,
+    moving mesh and surface recession.
+    \have{\texttt{figs/krups\_geometry}, \texttt{krups\_summary}} \todo{write}
+\end{itemize}
+
+\chapter{The Surrogate}
+\begin{itemize}
+  \item Graph construction: nodes, edges, ghost cells carrying the forcing.
+  \item Architecture: bounded conductance update, discrete maximum principle, so
+    it cannot blow up at any time step. \have{Methodology of \texttt{Goodwin\_TPS}}
+  \item What is fixed and what is learned: anchored conduction rate, exact
+    Arrhenius kinetics inside the forward pass, learned gas coupling.
+    \have{same; parameter audit, 10 of 110{,}299 receive gradient}
+  \item Physics-informed through the architecture, not a loss residual. Why this
+    is a PIGNN and not a PINN in the Raissi sense. \have{framing settled}
+  \item Training: trajectory sampling over a forcing sweep, noise injection,
+    multi-step BPTT, temporal weighting. \have{same}
+  \item Extension to 2D: varying face area and normal, and a mesh that moves
+    under recession. \todo{design and build}
+\end{itemize}
+
+\chapter{Results}
+\begin{itemize}
+  \item Gas off (aw1): 7.6\,K held-out mean, char front tracked to a fraction of
+    a millimetre. \have{\texttt{figs/best/aw1}}
+  \item Gas on (aw2): a purely learned model diverges. Direct form to
+    141{,}000\,K, free flux form to a checkerboard.
+    \have{\texttt{figs/aw2\_contrast}}
+  \item Physics-informed, fixed conduction rate: 25.3\,K, bounded, char front
+    within about a millimetre. \have{\texttt{figs/aw2\_conductance}}
+  \item Relaxing the anchor with transient-focused training: 18.2\,K, the
+    headline. \have{\texttt{aw2\_relax\_3panel}}
+  \item Sensitivity and robustness: seed spread, 8 vs 24 trajectories, the
+    temporal-weight null result. \have{seed study}
+  \item Wall time, stated honestly: about 2x the reference solver, GPU near
+    parity at this mesh size. \have{measured}
+  \item What did not work, and why: volume sampling off the coupled manifold,
+    ensembling, loss weighting on the surface. \have{all three diagnosed}
+  \item 2D results. \todo{everything}
+\end{itemize}
+
+\chapter{Conclusion and Future Work}
+\begin{itemize}
+  \item The finding: structure is what buys stability on a stiff coupled problem,
+    where the easier case needed none of it.
+  \item Limits, stated plainly: structured mesh so a CNN is substitutable, hot-band
+    bias, gas mass conservation not enforced.
+  \item Future: unstructured meshes, where the graph has no convolutional
+    alternative; 3D; batched design sweeps, the untested speedup lever.
+\end{itemize}
+
+\vspace{8pt}
+\hrule
+\vspace{6pt}
+\noindent\textbf{Where the material lives.}
+Chapter 2 is drafted as \texttt{Goodwin\_chapter.tex}, 11\,pp.
+Chapters 3 and 4 exist in journal form as \texttt{Goodwin\_TPS.tex}, 10\,pp, and
+need recasting rather than writing. Chapter 1 is figures and notes but no prose.
+Chapter 5 is unwritten. \texttt{Goodwin\_report.tex} is the finished plain-language
+version of the whole arc and is a good source of sentences throughout.
+
+\end{document}
